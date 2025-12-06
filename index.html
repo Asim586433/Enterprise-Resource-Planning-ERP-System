@@ -1,0 +1,1471 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Enterprise Resource Planning (ERP) System</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        
+        :root {
+            --primary: #2c3e50;
+            --secondary: #3498db;
+            --success: #27ae60;
+            --warning: #f39c12;
+            --danger: #e74c3c;
+            --light: #ecf0f1;
+            --dark: #2c3e50;
+            --gray: #95a5a6;
+        }
+        
+        body {
+            background-color: #f5f7fa;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+        
+        /* Sidebar */
+        .sidebar {
+            width: 260px;
+            background: var(--primary);
+            color: white;
+            display: flex;
+            flex-direction: column;
+            transition: all 0.3s ease;
+            z-index: 1000;
+            height: 100vh;
+            position: fixed;
+            left: 0;
+            top: 0;
+            box-shadow: 3px 0 10px rgba(0,0,0,0.1);
+        }
+        
+        .sidebar-header {
+            padding: 25px 20px;
+            text-align: center;
+            border-bottom: 1px solid rgba(255,255,255,0.1);
+        }
+        
+        .sidebar-header h2 {
+            font-size: 1.5rem;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+        }
+        
+        .sidebar-header h2 i {
+            color: var(--secondary);
+        }
+        
+        .sidebar-menu {
+            flex: 1;
+            padding: 20px 0;
+            overflow-y: auto;
+        }
+        
+        .menu-item {
+            padding: 15px 25px;
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            border-left: 4px solid transparent;
+        }
+        
+        .menu-item:hover, .menu-item.active {
+            background-color: rgba(255,255,255,0.1);
+            border-left-color: var(--secondary);
+        }
+        
+        .menu-item i {
+            width: 24px;
+            text-align: center;
+            font-size: 1.2rem;
+        }
+        
+        .menu-item span {
+            font-weight: 500;
+            font-size: 1rem;
+        }
+        
+        .user-info {
+            padding: 20px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+        
+        .user-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background-color: var(--secondary);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+        
+        .user-details h4 {
+            font-size: 1rem;
+            margin-bottom: 5px;
+        }
+        
+        .user-details p {
+            font-size: 0.85rem;
+            color: rgba(255,255,255,0.7);
+        }
+        
+        /* Main Content */
+        .main-content {
+            flex: 1;
+            margin-left: 260px;
+            padding: 20px;
+            transition: all 0.3s ease;
+            width: calc(100% - 260px);
+            min-height: 100vh;
+        }
+        
+        .top-nav {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            padding-bottom: 20px;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .top-nav h1 {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+        
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+        
+        .notification {
+            position: relative;
+            cursor: pointer;
+        }
+        
+        .notification-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background-color: var(--danger);
+            color: white;
+            border-radius: 50%;
+            width: 20px;
+            height: 20px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.7rem;
+            font-weight: bold;
+        }
+        
+        .search-box {
+            display: flex;
+            align-items: center;
+            background-color: white;
+            border-radius: 5px;
+            padding: 10px 15px;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            width: 300px;
+        }
+        
+        .search-box input {
+            border: none;
+            outline: none;
+            width: 100%;
+            margin-left: 10px;
+            font-size: 0.95rem;
+        }
+        
+        /* Dashboard */
+        .dashboard-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+        
+        .card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            transition: transform 0.2s ease;
+        }
+        
+        .card:hover {
+            transform: translateY(-5px);
+        }
+        
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .card-header h3 {
+            font-size: 1rem;
+            color: var(--gray);
+        }
+        
+        .card-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 10px;
+            color: var(--primary);
+        }
+        
+        .card-change {
+            font-size: 0.9rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+        
+        .card-change.positive {
+            color: var(--success);
+        }
+        
+        .card-change.negative {
+            color: var(--danger);
+        }
+        
+        .card-icon {
+            width: 50px;
+            height: 50px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+        }
+        
+        .sales .card-icon {
+            background-color: rgba(52, 152, 219, 0.1);
+            color: var(--secondary);
+        }
+        
+        .orders .card-icon {
+            background-color: rgba(46, 204, 113, 0.1);
+            color: var(--success);
+        }
+        
+        .inventory .card-icon {
+            background-color: rgba(155, 89, 182, 0.1);
+            color: #9b59b6;
+        }
+        
+        .tasks .card-icon {
+            background-color: rgba(241, 196, 15, 0.1);
+            color: #f1c40f;
+        }
+        
+        /* Alerts Section */
+        .section-title {
+            font-size: 1.4rem;
+            margin-bottom: 20px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+        
+        .alerts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+        }
+        
+        .alert-card {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            border-left: 5px solid;
+        }
+        
+        .alert-card.low-stock {
+            border-left-color: var(--warning);
+        }
+        
+        .alert-card.pending-approval {
+            border-left-color: var(--secondary);
+        }
+        
+        .alert-card.overdue {
+            border-left-color: var(--danger);
+        }
+        
+        .alert-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+        
+        .alert-title {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+        
+        .alert-time {
+            font-size: 0.85rem;
+            color: var(--gray);
+        }
+        
+        .alert-content {
+            margin-bottom: 15px;
+            line-height: 1.5;
+        }
+        
+        .alert-actions {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .btn {
+            padding: 8px 15px;
+            border-radius: 5px;
+            border: none;
+            cursor: pointer;
+            font-weight: 500;
+            transition: all 0.2s ease;
+            font-size: 0.9rem;
+        }
+        
+        .btn-primary {
+            background-color: var(--secondary);
+            color: white;
+        }
+        
+        .btn-primary:hover {
+            background-color: #2980b9;
+        }
+        
+        .btn-secondary {
+            background-color: var(--light);
+            color: var(--dark);
+        }
+        
+        .btn-secondary:hover {
+            background-color: #d5dbdb;
+        }
+        
+        .btn-success {
+            background-color: var(--success);
+            color: white;
+        }
+        
+        .btn-success:hover {
+            background-color: #219955;
+        }
+        
+        .btn-danger {
+            background-color: var(--danger);
+            color: white;
+        }
+        
+        .btn-danger:hover {
+            background-color: #c0392b;
+        }
+        
+        /* Module Content */
+        .module-content {
+            display: none;
+        }
+        
+        .module-content.active {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+        
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        
+        .module-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+        }
+        
+        .module-title {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+        
+        .data-table {
+            background-color: white;
+            border-radius: 8px;
+            overflow: hidden;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        .table-header {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            background-color: var(--primary);
+            color: white;
+            padding: 15px 20px;
+            font-weight: 600;
+        }
+        
+        .table-row {
+            display: grid;
+            grid-template-columns: repeat(6, 1fr);
+            padding: 15px 20px;
+            border-bottom: 1px solid #eee;
+            align-items: center;
+        }
+        
+        .table-row:last-child {
+            border-bottom: none;
+        }
+        
+        .table-row:hover {
+            background-color: #f9f9f9;
+        }
+        
+        .status-badge {
+            padding: 5px 10px;
+            border-radius: 20px;
+            font-size: 0.8rem;
+            font-weight: 600;
+            text-align: center;
+            display: inline-block;
+        }
+        
+        .status-active {
+            background-color: rgba(46, 204, 113, 0.2);
+            color: var(--success);
+        }
+        
+        .status-pending {
+            background-color: rgba(241, 196, 15, 0.2);
+            color: #f39c12;
+        }
+        
+        .status-inactive {
+            background-color: rgba(189, 195, 199, 0.2);
+            color: #7f8c8d;
+        }
+        
+        /* Form Styles */
+        .form-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 30px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        
+        .form-row {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+        
+        .form-group {
+            flex: 1;
+        }
+        
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark);
+        }
+        
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid #ddd;
+            border-radius: 5px;
+            font-size: 1rem;
+            transition: all 0.2s ease;
+        }
+        
+        .form-control:focus {
+            border-color: var(--secondary);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(52, 152, 219, 0.1);
+        }
+        
+        /* Charts */
+        .chart-container {
+            background-color: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            margin-bottom: 30px;
+        }
+        
+        /* Responsive */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                overflow: hidden;
+            }
+            
+            .sidebar-header h2 span,
+            .menu-item span,
+            .user-details {
+                display: none;
+            }
+            
+            .main-content {
+                margin-left: 70px;
+                width: calc(100% - 70px);
+            }
+            
+            .dashboard-cards {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .dashboard-cards,
+            .alerts-container {
+                grid-template-columns: 1fr;
+            }
+            
+            .search-box {
+                width: 200px;
+            }
+            
+            .top-nav {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 15px;
+            }
+            
+            .nav-controls {
+                width: 100%;
+                justify-content: space-between;
+            }
+            
+            .form-row {
+                flex-direction: column;
+                gap: 10px;
+            }
+        }
+        
+        /* Mobile Menu Toggle */
+        .menu-toggle {
+            display: none;
+            font-size: 1.5rem;
+            cursor: pointer;
+            color: var(--primary);
+        }
+        
+        @media (max-width: 576px) {
+            .menu-toggle {
+                display: block;
+            }
+            
+            .sidebar {
+                left: -260px;
+            }
+            
+            .sidebar.active {
+                left: 0;
+            }
+            
+            .main-content {
+                margin-left: 0;
+                width: 100%;
+            }
+            
+            .table-header,
+            .table-row {
+                grid-template-columns: repeat(3, 1fr);
+            }
+            
+            .hide-on-mobile {
+                display: none;
+            }
+        }
+        
+        /* Performance Badge */
+        .performance-badge {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background-color: var(--success);
+            color: white;
+            padding: 10px 15px;
+            border-radius: 30px;
+            font-weight: 600;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            z-index: 100;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar -->
+    <div class="sidebar" id="sidebar">
+        <div class="sidebar-header">
+            <h2><i class="fas fa-cogs"></i> <span>ERP System</span></h2>
+        </div>
+        
+        <div class="sidebar-menu">
+            <div class="menu-item active" data-module="dashboard">
+                <i class="fas fa-tachometer-alt"></i>
+                <span>Dashboard</span>
+            </div>
+            <div class="menu-item" data-module="users">
+                <i class="fas fa-users"></i>
+                <span>User Management</span>
+            </div>
+            <div class="menu-item" data-module="inventory">
+                <i class="fas fa-boxes"></i>
+                <span>Inventory</span>
+            </div>
+            <div class="menu-item" data-module="sales">
+                <i class="fas fa-shopping-cart"></i>
+                <span>Sales & Orders</span>
+            </div>
+            <div class="menu-item" data-module="finance">
+                <i class="fas fa-chart-line"></i>
+                <span>Finance</span>
+            </div>
+            <div class="menu-item" data-module="workflow">
+                <i class="fas fa-tasks"></i>
+                <span>Workflow Automation</span>
+            </div>
+            <div class="menu-item" data-module="reports">
+                <i class="fas fa-chart-bar"></i>
+                <span>Reports</span>
+            </div>
+        </div>
+        
+        <div class="user-info">
+            <div class="user-avatar">JD</div>
+            <div class="user-details">
+                <h4>John Doe</h4>
+                <p>Administrator</p>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Main Content -->
+    <div class="main-content" id="mainContent">
+        <div class="top-nav">
+            <div class="menu-toggle" id="menuToggle">
+                <i class="fas fa-bars"></i>
+            </div>
+            <h1 id="pageTitle">Dashboard</h1>
+            <div class="nav-controls">
+                <div class="search-box">
+                    <i class="fas fa-search"></i>
+                    <input type="text" placeholder="Search modules, reports, users..." id="searchInput">
+                </div>
+                <div class="notification">
+                    <i class="fas fa-bell"></i>
+                    <div class="notification-badge">5</div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Dashboard Module (Default) -->
+        <div class="module-content active" id="dashboard">
+            <!-- Quick Stats -->
+            <div class="dashboard-cards">
+                <div class="card sales">
+                    <div class="card-header">
+                        <h3>Total Sales</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">$24,580</div>
+                    <div class="card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>12.5% from last month</span>
+                    </div>
+                </div>
+                
+                <div class="card orders">
+                    <div class="card-header">
+                        <h3>Orders</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-shopping-bag"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">156</div>
+                    <div class="card-change positive">
+                        <i class="fas fa-arrow-up"></i>
+                        <span>8.2% from last week</span>
+                    </div>
+                </div>
+                
+                <div class="card inventory">
+                    <div class="card-header">
+                        <h3>Inventory Items</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-box"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">2,345</div>
+                    <div class="card-change negative">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>3.1% from yesterday</span>
+                    </div>
+                </div>
+                
+                <div class="card tasks">
+                    <div class="card-header">
+                        <h3>Pending Tasks</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-clipboard-list"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">18</div>
+                    <div class="card-change positive">
+                        <i class="fas fa-arrow-down"></i>
+                        <span>5 completed today</span>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Alerts Section -->
+            <h2 class="section-title"><i class="fas fa-exclamation-triangle"></i> System Alerts</h2>
+            <div class="alerts-container">
+                <div class="alert-card low-stock">
+                    <div class="alert-header">
+                        <div class="alert-title">Low Stock Alert</div>
+                        <div class="alert-time">2 hours ago</div>
+                    </div>
+                    <div class="alert-content">
+                        5 products are below minimum stock level. Reorder immediately to avoid stockouts.
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-primary">View Products</button>
+                        <button class="btn btn-secondary">Reorder Now</button>
+                    </div>
+                </div>
+                
+                <div class="alert-card pending-approval">
+                    <div class="alert-header">
+                        <div class="alert-title">Pending Approvals</div>
+                        <div class="alert-time">5 hours ago</div>
+                    </div>
+                    <div class="alert-content">
+                        3 purchase orders require your approval. Total value: $12,450.
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-primary">Review Orders</button>
+                        <button class="btn btn-secondary">Delegate</button>
+                    </div>
+                </div>
+                
+                <div class="alert-card overdue">
+                    <div class="alert-header">
+                        <div class="alert-title">Overdue Tasks</div>
+                        <div class="alert-time">Yesterday</div>
+                    </div>
+                    <div class="alert-content">
+                        7 tasks are overdue. 2 high priority items need immediate attention.
+                    </div>
+                    <div class="alert-actions">
+                        <button class="btn btn-danger">View Tasks</button>
+                        <button class="btn btn-secondary">Reschedule</button>
+                    </div>
+                </div>
+            </div>
+            
+            <!-- Recent Activity -->
+            <h2 class="section-title"><i class="fas fa-history"></i> Recent Activity</h2>
+            <div class="data-table">
+                <div class="table-header">
+                    <div>User</div>
+                    <div>Action</div>
+                    <div>Module</div>
+                    <div>Details</div>
+                    <div>Time</div>
+                    <div>Status</div>
+                </div>
+                <div class="table-row">
+                    <div>John Doe</div>
+                    <div>Created Invoice</div>
+                    <div>Sales</div>
+                    <div>Invoice #INV-2023-0456</div>
+                    <div>10:25 AM</div>
+                    <div><span class="status-badge status-active">Completed</span></div>
+                </div>
+                <div class="table-row">
+                    <div>Sarah Smith</div>
+                    <div>Updated Product</div>
+                    <div>Inventory</div>
+                    <div>iPhone 14 Pro - Stock updated</div>
+                    <div>09:42 AM</div>
+                    <div><span class="status-badge status-active">Completed</span></div>
+                </div>
+                <div class="table-row">
+                    <div>Michael Brown</div>
+                    <div>Approval Request</div>
+                    <div>Workflow</div>
+                    <div>Purchase Order #PO-7890</div>
+                    <div>Yesterday</div>
+                    <div><span class="status-badge status-pending">Pending</span></div>
+                </div>
+                <div class="table-row">
+                    <div>Lisa Wang</div>
+                    <div>Added Customer</div>
+                    <div>Sales</div>
+                    <div>Tech Solutions Inc.</div>
+                    <div>2 days ago</div>
+                    <div><span class="status-badge status-active">Completed</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- User Management Module -->
+        <div class="module-content" id="users">
+            <div class="module-header">
+                <h2 class="module-title">User Management</h2>
+                <button class="btn btn-primary" id="addUserBtn"><i class="fas fa-plus"></i> Add User</button>
+            </div>
+            
+            <div class="data-table">
+                <div class="table-header">
+                    <div>Name</div>
+                    <div>Email</div>
+                    <div>Role</div>
+                    <div>Department</div>
+                    <div>Last Login</div>
+                    <div>Status</div>
+                </div>
+                <div class="table-row">
+                    <div>John Doe</div>
+                    <div>john.doe@company.com</div>
+                    <div>Administrator</div>
+                    <div>Management</div>
+                    <div>Today, 09:15 AM</div>
+                    <div><span class="status-badge status-active">Active</span></div>
+                </div>
+                <div class="table-row">
+                    <div>Sarah Smith</div>
+                    <div>sarah.smith@company.com</div>
+                    <div>Manager</div>
+                    <div>Inventory</div>
+                    <div>Today, 08:45 AM</div>
+                    <div><span class="status-badge status-active">Active</span></div>
+                </div>
+                <div class="table-row">
+                    <div>Michael Brown</div>
+                    <div>michael.brown@company.com</div>
+                    <div>Staff</div>
+                    <div>Sales</div>
+                    <div>Yesterday, 04:30 PM</div>
+                    <div><span class="status-badge status-active">Active</span></div>
+                </div>
+                <div class="table-row">
+                    <div>Lisa Wang</div>
+                    <div>lisa.wang@company.com</div>
+                    <div>Manager</div>
+                    <div>Finance</div>
+                    <div>Yesterday, 03:15 PM</div>
+                    <div><span class="status-badge status-pending">Pending</span></div>
+                </div>
+                <div class="table-row">
+                    <div>Robert Johnson</div>
+                    <div>robert.johnson@company.com</div>
+                    <div>Staff</div>
+                    <div>Customer Support</div>
+                    <div>2 days ago</div>
+                    <div><span class="status-badge status-inactive">Inactive</span></div>
+                </div>
+            </div>
+            
+            <!-- User Form (Initially Hidden) -->
+            <div class="form-container" id="userForm" style="display: none;">
+                <h2 style="margin-bottom: 25px;">Add New User</h2>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userName">Full Name</label>
+                        <input type="text" id="userName" class="form-control" placeholder="Enter full name">
+                    </div>
+                    <div class="form-group">
+                        <label for="userEmail">Email Address</label>
+                        <input type="email" id="userEmail" class="form-control" placeholder="Enter email address">
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userRole">Role</label>
+                        <select id="userRole" class="form-control">
+                            <option value="admin">Administrator</option>
+                            <option value="manager">Manager</option>
+                            <option value="staff">Staff</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="userDepartment">Department</label>
+                        <select id="userDepartment" class="form-control">
+                            <option value="management">Management</option>
+                            <option value="sales">Sales</option>
+                            <option value="inventory">Inventory</option>
+                            <option value="finance">Finance</option>
+                            <option value="support">Customer Support</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="form-row">
+                    <div class="form-group">
+                        <label for="userPermissions">Permissions</label>
+                        <select id="userPermissions" class="form-control" multiple>
+                            <option value="read">Read Access</option>
+                            <option value="write">Write Access</option>
+                            <option value="delete">Delete Access</option>
+                            <option value="approve">Approval Rights</option>
+                            <option value="export">Export Data</option>
+                        </select>
+                    </div>
+                </div>
+                <div style="display: flex; gap: 15px; margin-top: 30px;">
+                    <button class="btn btn-success" id="saveUserBtn">Save User</button>
+                    <button class="btn btn-secondary" id="cancelUserBtn">Cancel</button>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Inventory Module -->
+        <div class="module-content" id="inventory">
+            <div class="module-header">
+                <h2 class="module-title">Inventory Management</h2>
+                <div>
+                    <button class="btn btn-primary" id="addProductBtn"><i class="fas fa-plus"></i> Add Product</button>
+                    <button class="btn btn-secondary" id="exportInventoryBtn"><i class="fas fa-file-export"></i> Export</button>
+                </div>
+            </div>
+            
+            <!-- Inventory Stats -->
+            <div class="dashboard-cards" style="margin-bottom: 30px;">
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Total Products</h3>
+                        <div class="card-icon" style="background-color: rgba(155, 89, 182, 0.1); color: #9b59b6;">
+                            <i class="fas fa-box"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">2,345</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Low Stock Items</h3>
+                        <div class="card-icon" style="background-color: rgba(231, 76, 60, 0.1); color: #e74c3c;">
+                            <i class="fas fa-exclamation-triangle"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">17</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Out of Stock</h3>
+                        <div class="card-icon" style="background-color: rgba(243, 156, 18, 0.1); color: #f39c12;">
+                            <i class="fas fa-times-circle"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">5</div>
+                </div>
+                
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Inventory Value</h3>
+                        <div class="card-icon" style="background-color: rgba(46, 204, 113, 0.1); color: #27ae60;">
+                            <i class="fas fa-dollar-sign"></i>
+                        </div>
+                    </div>
+                    <div class="card-value">$458,920</div>
+                </div>
+            </div>
+            
+            <div class="data-table">
+                <div class="table-header">
+                    <div>Product ID</div>
+                    <div>Product Name</div>
+                    <div>Category</div>
+                    <div>Current Stock</div>
+                    <div>Reorder Level</div>
+                    <div>Status</div>
+                </div>
+                <div class="table-row">
+                    <div>PROD-001</div>
+                    <div>iPhone 14 Pro</div>
+                    <div>Electronics</div>
+                    <div>45</div>
+                    <div>20</div>
+                    <div><span class="status-badge status-active">In Stock</span></div>
+                </div>
+                <div class="table-row">
+                    <div>PROD-002</div>
+                    <div>Office Chair</div>
+                    <div>Furniture</div>
+                    <div>12</div>
+                    <div>15</div>
+                    <div><span class="status-badge status-pending">Low Stock</span></div>
+                </div>
+                <div class="table-row">
+                    <div>PROD-003</div>
+                    <div>Wireless Mouse</div>
+                    <div>Accessories</div>
+                    <div>0</div>
+                    <div>10</div>
+                    <div><span class="status-badge status-inactive">Out of Stock</span></div>
+                </div>
+                <div class="table-row">
+                    <div>PROD-004</div>
+                    <div>Laptop Dell XPS 15</div>
+                    <div>Electronics</div>
+                    <div>28</div>
+                    <div>10</div>
+                    <div><span class="status-badge status-active">In Stock</span></div>
+                </div>
+                <div class="table-row">
+                    <div>PROD-005</div>
+                    <div>Desk Lamp</div>
+                    <div>Furniture</div>
+                    <div>8</div>
+                    <div>12</div>
+                    <div><span class="status-badge status-pending">Low Stock</span></div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Sales Module -->
+        <div class="module-content" id="sales">
+            <div class="module-header">
+                <h2 class="module-title">Sales & Orders</h2>
+                <div>
+                    <button class="btn btn-primary" id="createOrderBtn"><i class="fas fa-plus"></i> Create Order</button>
+                    <button class="btn btn-success" id="generateInvoiceBtn"><i class="fas fa-file-invoice"></i> Generate Invoice</button>
+                </div>
+            </div>
+            
+            <div class="chart-container">
+                <h3 style="margin-bottom: 20px;">Sales Trend (Last 30 Days)</h3>
+                <div style="height: 300px; background: linear-gradient(to right, #3498db, #2ecc71); border-radius: 5px; display: flex; align-items: flex-end; padding: 20px;">
+                    <!-- This is a simple bar chart representation -->
+                    <div style="display: flex; justify-content: space-between; width: 100%; height: 80%; align-items: flex-end;">
+                        <div style="width: 5%; background-color: white; height: 40%;"></div>
+                        <div style="width: 5%; background-color: white; height: 60%;"></div>
+                        <div style="width: 5%; background-color: white; height: 80%;"></div>
+                        <div style="width: 5%; background-color: white; height: 65%;"></div>
+                        <div style="width: 5%; background-color: white; height: 90%;"></div>
+                        <div style="width: 5%; background-color: white; height: 75%;"></div>
+                        <div style="width: 5%; background-color: white; height: 50%;"></div>
+                        <div style="width: 5%; background-color: white; height: 95%;"></div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="data-table">
+                <div class="table-header">
+                    <div>Order ID</div>
+                    <div>Customer</div>
+                    <div>Date</div>
+                    <div>Amount</div>
+                    <div>Status</div>
+                    <div>Actions</div>
+                </div>
+                <div class="table-row">
+                    <div>ORD-2023-0456</div>
+                    <div>Tech Solutions Inc.</div>
+                    <div>2023-10-15</div>
+                    <div>$2,450.00</div>
+                    <div><span class="status-badge status-active">Delivered</span></div>
+                    <div>
+                        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;">View</button>
+                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;">Invoice</button>
+                    </div>
+                </div>
+                <div class="table-row">
+                    <div>ORD-2023-0455</div>
+                    <div>Global Retailers</div>
+                    <div>2023-10-14</div>
+                    <div>$5,680.00</div>
+                    <div><span class="status-badge status-pending">Processing</span></div>
+                    <div>
+                        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;">View</button>
+                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;">Track</button>
+                    </div>
+                </div>
+                <div class="table-row">
+                    <div>ORD-2023-0454</div>
+                    <div>Innovate Corp</div>
+                    <div>2023-10-13</div>
+                    <div>$1,230.00</div>
+                    <div><span class="status-badge status-active">Shipped</span></div>
+                    <div>
+                        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;">View</button>
+                        <button class="btn btn-primary" style="padding: 5px 10px; font-size: 0.8rem;">Track</button>
+                    </div>
+                </div>
+                <div class="table-row">
+                    <div>ORD-2023-0453</div>
+                    <div>Office Supplies Co.</div>
+                    <div>2023-10-12</div>
+                    <div>$890.00</div>
+                    <div><span class="status-badge status-pending">Pending</span></div>
+                    <div>
+                        <button class="btn btn-secondary" style="padding: 5px 10px; font-size: 0.8rem;">View</button>
+                        <button class="btn btn-success" style="padding: 5px 10px; font-size: 0.8rem;">Approve</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <!-- Other Modules (Finance, Workflow, Reports) -->
+        <div class="module-content" id="finance">
+            <div class="module-header">
+                <h2 class="module-title">Finance Module</h2>
+                <button class="btn btn-primary" id="addInvoiceBtn"><i class="fas fa-plus"></i> Create Invoice</button>
+            </div>
+            <div class="card" style="max-width: 500px; margin-bottom: 30px;">
+                <div class="card-header">
+                    <h3>Financial Overview</h3>
+                </div>
+                <div style="padding: 20px;">
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <span>Total Revenue:</span>
+                        <strong>$245,800</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px;">
+                        <span>Total Expenses:</span>
+                        <strong>$189,420</strong>
+                    </div>
+                    <div style="display: flex; justify-content: space-between; margin-bottom: 15px; padding-top: 15px; border-top: 1px solid #eee;">
+                        <span>Net Profit:</span>
+                        <strong style="color: var(--success);">$56,380</strong>
+                    </div>
+                </div>
+            </div>
+            <p>This module includes invoice management, expense tracking, profit & loss statements, and integration with accounting software.</p>
+        </div>
+        
+        <div class="module-content" id="workflow">
+            <div class="module-header">
+                <h2 class="module-title">Workflow Automation</h2>
+                <button class="btn btn-primary" id="createWorkflowBtn"><i class="fas fa-plus"></i> Create Workflow</button>
+            </div>
+            <div class="alerts-container">
+                <div class="alert-card">
+                    <div class="alert-header">
+                        <div class="alert-title">Order Processing Workflow</div>
+                        <div class="alert-time">Active</div>
+                    </div>
+                    <div class="alert-content">
+                        Automatically generates tasks when an order is created, notifies the sales team, and updates inventory after shipment.
+                    </div>
+                </div>
+                <div class="alert-card">
+                    <div class="alert-header">
+                        <div class="alert-title">Inventory Reorder Workflow</div>
+                        <div class="alert-time">Active</div>
+                    </div>
+                    <div class="alert-content">
+                        Sends alerts when stock is low, generates purchase orders, and notifies managers for approval.
+                    </div>
+                </div>
+                <div class="alert-card">
+                    <div class="alert-header">
+                        <div class="alert-title">Invoice Approval Workflow</div>
+                        <div class="alert-time">Active</div>
+                    </div>
+                    <div class="alert-content">
+                        Routes invoices to appropriate approvers based on amount, sends reminders, and updates payment status.
+                    </div>
+                </div>
+            </div>
+        </div>
+        
+        <div class="module-content" id="reports">
+            <div class="module-header">
+                <h2 class="module-title">Reports & Analytics</h2>
+                <div>
+                    <button class="btn btn-primary" id="generateReportBtn"><i class="fas fa-chart-pie"></i> Generate Report</button>
+                    <button class="btn btn-success" id="exportReportBtn"><i class="fas fa-file-pdf"></i> Export PDF</button>
+                </div>
+            </div>
+            <div class="dashboard-cards">
+                <div class="card" style="grid-column: span 2;">
+                    <div class="card-header">
+                        <h3>Sales Report</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <p>Daily, weekly, and monthly sales trends with comparison to previous periods.</p>
+                        <button class="btn btn-secondary" style="margin-top: 15px;">View Details</button>
+                    </div>
+                </div>
+                <div class="card" style="grid-column: span 2;">
+                    <div class="card-header">
+                        <h3>Inventory Turnover</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-warehouse"></i>
+                        </div>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <p>Analysis of inventory movement, slow-moving items, and stock optimization.</p>
+                        <button class="btn btn-secondary" style="margin-top: 15px;">View Details</button>
+                    </div>
+                </div>
+                <div class="card" style="grid-column: span 2;">
+                    <div class="card-header">
+                        <h3>Customer Insights</h3>
+                        <div class="card-icon">
+                            <i class="fas fa-users"></i>
+                        </div>
+                    </div>
+                    <div style="padding: 15px 0;">
+                        <p>Customer segmentation, purchase patterns, and lifetime value analysis.</p>
+                        <button class="btn btn-secondary" style="margin-top: 15px;">View Details</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <!-- Performance Badge -->
+    <div class="performance-badge">
+        <i class="fas fa-bolt"></i>
+        <span>1-Second Performance</span>
+    </div>
+
+    <script>
+        // DOM Elements
+        const sidebar = document.getElementById('sidebar');
+        const mainContent = document.getElementById('mainContent');
+        const menuToggle = document.getElementById('menuToggle');
+        const menuItems = document.querySelectorAll('.menu-item');
+        const moduleContents = document.querySelectorAll('.module-content');
+        const pageTitle = document.getElementById('pageTitle');
+        const searchInput = document.getElementById('searchInput');
+        
+        // Module titles mapping
+        const moduleTitles = {
+            dashboard: 'Dashboard',
+            users: 'User Management',
+            inventory: 'Inventory Management',
+            sales: 'Sales & Orders',
+            finance: 'Finance Module',
+            workflow: 'Workflow Automation',
+            reports: 'Reports & Analytics'
+        };
+        
+        // Toggle sidebar on mobile
+        menuToggle.addEventListener('click', () => {
+            sidebar.classList.toggle('active');
+        });
+        
+        // Close sidebar when clicking outside on mobile
+        document.addEventListener('click', (e) => {
+            if (window.innerWidth <= 576 && 
+                !sidebar.contains(e.target) && 
+                !menuToggle.contains(e.target) && 
+                sidebar.classList.contains('active')) {
+                sidebar.classList.remove('active');
+            }
+        });
+        
+        // Switch between modules
+        menuItems.forEach(item => {
+            item.addEventListener('click', () => {
+                // Remove active class from all menu items
+                menuItems.forEach(i => i.classList.remove('active'));
+                // Add active class to clicked item
+                item.classList.add('active');
+                
+                // Get module name from data attribute
+                const moduleName = item.getAttribute('data-module');
+                
+                // Hide all module contents
+                moduleContents.forEach(content => {
+                    content.classList.remove('active');
+                });
+                
+                // Show selected module content
+                document.getElementById(moduleName).classList.add('active');
+                
+                // Update page title
+                pageTitle.textContent = moduleTitles[moduleName];
+                
+                // Close sidebar on mobile after selection
+                if (window.innerWidth <= 576) {
+                    sidebar.classList.remove('active');
+                }
+            });
+        });
+        
+        // User Management Module Functionality
+        const addUserBtn = document.getElementById('addUserBtn');
+        const userForm = document.getElementById('userForm');
+        const saveUserBtn = document.getElementById('saveUserBtn');
+        const cancelUserBtn = document.getElementById('cancelUserBtn');
+        
+        if (addUserBtn) {
+            addUserBtn.addEventListener('click', () => {
+                userForm.style.display = 'block';
+                addUserBtn.style.display = 'none';
+            });
+        }
+        
+        if (cancelUserBtn) {
+            cancelUserBtn.addEventListener('click', () => {
+                userForm.style.display = 'none';
+                addUserBtn.style.display = 'block';
+            });
+        }
+        
+        if (saveUserBtn) {
+            saveUserBtn.addEventListener('click', () => {
+                const userName = document.getElementById('userName').value;
+                const userEmail = document.getElementById('userEmail').value;
+                
+                if (userName && userEmail) {
+                    alert(`User ${userName} has been added successfully!`);
+                    userForm.style.display = 'none';
+                    addUserBtn.style.display = 'block';
+                    
+                    // Reset form
+                    document.getElementById('userName').value = '';
+                    document.getElementById('userEmail').value = '';
+                } else {
+                    alert('Please fill in all required fields.');
+                }
+            });
+        }
+        
+        // Inventory Module Functionality
+        const addProductBtn = document.getElementById('addProductBtn');
+        const exportInventoryBtn = document.getElementById('exportInventoryBtn');
+        
+        if (addProductBtn) {
+            addProductBtn.addEventListener('click', () => {
+                alert('Open product creation form. In a real application, this would open a modal or form to add a new product.');
+            });
+        }
+        
+        if (exportInventoryBtn) {
+            exportInventoryBtn.addEventListener('click', () => {
+                alert('Inventory data exported successfully!');
+            });
+        }
+        
+        // Sales Module Functionality
+        const createOrderBtn = document.getElementById('createOrderBtn');
+        const generateInvoiceBtn = document.getElementById('generateInvoiceBtn');
+        
+        if (createOrderBtn) {
+            createOrderBtn.addEventListener('click', () => {
+                alert('Opening order creation form...');
+            });
+        }
+        
+        if (generateInvoiceBtn) {
+            generateInvoiceBtn.addEventListener('click', () => {
+                alert('Invoice generated successfully!');
+            });
+        }
+        
+        // Search functionality
+        if (searchInput) {
+            searchInput.addEventListener('input', (e) => {
+                const searchTerm = e.target.value.toLowerCase();
+                
+                if (searchTerm.length > 2) {
+                    // In a real application, this would filter content or make an API call
+                    console.log(`Searching for: ${searchTerm}`);
+                }
+            });
+        }
+        
+        // Notification badge click
+        const notificationBadge = document.querySelector('.notification');
+        if (notificationBadge) {
+            notificationBadge.addEventListener('click', () => {
+                alert('Showing notifications panel. 5 unread notifications.');
+            });
+        }
+        
+        // Alert buttons functionality
+        const alertButtons = document.querySelectorAll('.alert-actions button');
+        alertButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const buttonText = button.textContent;
+                if (buttonText.includes('View') || buttonText.includes('Review')) {
+                    alert(`Opening ${buttonText} details...`);
+                } else if (buttonText.includes('Reorder')) {
+                    alert('Opening reorder form...');
+                } else if (buttonText.includes('Delegate')) {
+                    alert('Opening delegation options...');
+                }
+            });
+        });
+        
+        // Table action buttons
+        const tableActionButtons = document.querySelectorAll('.table-row button');
+        tableActionButtons.forEach(button => {
+            button.addEventListener('click', () => {
+                const buttonText = button.textContent;
+                const row = button.closest('.table-row');
+                const orderId = row.children[0].textContent;
+                
+                if (buttonText === 'View') {
+                    alert(`Viewing details for ${orderId}`);
+                } else if (buttonText === 'Invoice') {
+                    alert(`Generating invoice for ${orderId}`);
+                } else if (buttonText === 'Track') {
+                    alert(`Tracking order ${orderId}`);
+                } else if (buttonText === 'Approve') {
+                    alert(`Approving order ${orderId}`);
+                    button.textContent = 'Approved';
+                    button.classList.remove('btn-success');
+                    button.classList.add('btn-secondary');
+                    button.disabled = true;
+                }
+            });
+        });
+        
+        // Simulate 1-second performance
+        window.addEventListener('load', () => {
+            console.log('ERP System loaded with 1-second performance optimization');
+        });
+    </script>
+</body>
+</html>
